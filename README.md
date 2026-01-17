@@ -1,4 +1,4 @@
-# e_shop
+# joomia
 
 A new Flutter project.
 

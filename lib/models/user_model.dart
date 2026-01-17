@@ -1,0 +1,54 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class UserModel {
+  final String uid;
+  final String email;
+  final String role;
+  final String username;
+  final List<String> userCart;
+  final List<String> userWish;
+  final String userImage;
+  final Timestamp createdAt;
+
+  UserModel({
+    required this.uid,
+    required this.email,
+    required this.role,
+    required this.username,
+    required this.userCart,
+    required this.userWish,
+    required this.userImage,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'uid': uid,
+      'email': email,
+      'role': role,
+      'username': username,
+      'userCart': userCart,
+      'userWish': userWish,
+      'userImage': userImage,
+      'createdAt': createdAt,
+    };
+  }
+
+  factory UserModel.fromMap(String uid, Map<String, dynamic> data) {
+    return UserModel(
+      uid: uid,
+      email: data['email'] ?? '',
+      role: data['role'] ?? 'user',
+      username: data['username'] ?? '',
+      userCart: List<String>.from(data['userCart'] ?? []),
+      userWish: List<String>.from(data['userWish'] ?? []),
+      userImage: data['userImage'] ?? '',
+      createdAt: data['createdAt'] ?? Timestamp.now(),
+    );
+  }
+
+  factory UserModel.fromDocument(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return UserModel.fromMap(doc.id, data);
+  }
+}
