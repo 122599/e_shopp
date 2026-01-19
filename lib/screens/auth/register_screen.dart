@@ -1,11 +1,6 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:iconly/iconly.dart';
 
@@ -14,13 +9,12 @@ import '../../providers/user_provider.dart';
 import '../../services/my_app_functions.dart';
 import '../../widgets/app_name_text_widget.dart';
 import '../../widgets/loading_manager.dart';
-import '../../widgets/pick_image_widget.dart';
 import '../../widgets/subtittle_text.dart';
 import '../../widgets/tittle_text.dart';
 import '../auth/login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
-  static const routName = "/RegisterScreen";
+  static const routeName = "/RegisterScreen";
   const RegisterScreen({super.key});
 
   @override
@@ -41,11 +35,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String role = 'user';
   bool isLoading = false;
-  late String userImageUrl;
 
   final _formkey = GlobalKey<FormState>();
-
-  XFile? _pickedImage;
   @override
   void initState() {
     _nameController = TextEditingController();
@@ -76,61 +67,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> LocalImagePicker() async {
-    final ImagePicker imagePicker = ImagePicker();
-    await MyAppFunctions.imagePickerDialog(
-      context: context,
-      cameraFCT: () async {
-        _pickedImage = await imagePicker.pickImage(source: ImageSource.camera);
-        setState(() {});
-      },
-      galleryFCT: () async {
-        _pickedImage = await imagePicker.pickImage(source: ImageSource.gallery);
-
-        setState(() {});
-      },
-      removeFCT: () async {
-        setState(() {
-          _pickedImage = null;
-        });
-      },
-    );
-  }
-
-  Future<String?> uploadImageToCloudinary(File imageFile) async {
-    final cloudName = 'dizoiw0ns';
-    final uploadPreset = 'dukaletu';
-
-    final url = Uri.parse(
-      'https://api.cloudinary.com/v1_1/$cloudName/image/upload',
-    );
-
-    final request = http.MultipartRequest('POST', url);
-    request.fields['upload_preset'] = uploadPreset;
-    request.files.add(
-      await http.MultipartFile.fromPath('file', imageFile.path),
-    );
-
-    final response = await request.send();
-    if (response.statusCode == 200) {
-      final respStr = await response.stream.bytesToString();
-      final data = jsonDecode(respStr);
-      return data['secure_url'];
-    } else {
-      return null;
-    }
-  }
-
   Future<void> _registerFCT() async {
     final isValid = _formkey.currentState!.validate();
     FocusScope.of(context).unfocus();
-
-    if (_pickedImage == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please select an image')));
-      return;
-    }
 
     setState(() {
       isLoading = true;
@@ -143,14 +82,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             password: _passwordController.text.trim(),
           );
 
-      // Upload to Cloudinary
-      userImageUrl =
-          await uploadImageToCloudinary(File(_pickedImage!.path)) ?? '';
-
-      if (userImageUrl.isEmpty) {
-        throw Exception('Image upload failed');
-      }
-
       final newUser = UserModel(
         uid: userCredentials.user!.uid,
         email: _emailController.text.trim(),
@@ -158,7 +89,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         username: _nameController.text.trim(),
         userCart: [],
         userWish: [],
-        userImage: userImageUrl,
+        userImage: '',
         createdAt: Timestamp.now(),
       );
 
@@ -183,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
       );
 
-      Navigator.pushReplacementNamed(context, LoginScreen.routName);
+      Navigator.pushReplacementNamed(context, LoginScreen.routeName);
     } catch (e) {
       ScaffoldMessenger.of(
         context,
@@ -225,17 +156,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                   const SizedBox(height: 30),
-                  SizedBox(
-                    height: size.width * 0.3,
-                    width: size.width * 0.3,
-                    child: PickImageWidget(
-                      pickedImage: _pickedImage,
-                      function: () async {
-                        await LocalImagePicker();
-                      },
-                    ),
-                  ),
-
                   Form(
                     key: _formkey,
                     child: Column(
@@ -341,6 +261,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               value: value,
                               password: _passwordController.text,
                             );
+                          },
+                        ),
+                        const SizedBox(height: 16.0),
+                        DropdownButtonFormField<String>(
+                          value: role,
+                          decoration: const InputDecoration(
+                            hintText: 'Select Role',
+                            prefixIcon: Icon(Icons.person_outline),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'user',
+                              child: Text('User'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'admin',
+                              child: Text('Admin'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            setState(() {
+                              role = value!;
+                            });
+                          },
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please select a role';
+                            }
+                            return null;
                           },
                         ),
                         const SizedBox(height: 36.0),

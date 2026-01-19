@@ -47,6 +47,28 @@ class UserModel {
     );
   }
 
+  UserModel copyWith({
+    String? uid,
+    String? email,
+    String? role,
+    String? username,
+    List<String>? userCart,
+    List<String>? userWish,
+    String? userImage,
+    Timestamp? createdAt,
+  }) {
+    return UserModel(
+      uid: uid ?? this.uid,
+      email: email ?? this.email,
+      role: role ?? this.role,
+      username: username ?? this.username,
+      userCart: userCart ?? this.userCart,
+      userWish: userWish ?? this.userWish,
+      userImage: userImage ?? this.userImage,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
   factory UserModel.fromDocument(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return UserModel.fromMap(doc.id, data);

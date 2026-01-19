@@ -5,7 +5,7 @@ import 'cart_screen.dart';
 import 'profile_screen.dart';
 
 class RootScreen extends StatefulWidget {
-  static const routName = "/RootScreen";
+  static const routeName = "/RootScreen";
   const RootScreen({super.key});
 
   @override

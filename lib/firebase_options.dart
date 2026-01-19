@@ -38,41 +38,51 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-    appId: '1:XXXXXXXXXXXX:web:XXXXXXXXXXXXXXXXXXXX',
-    messagingSenderId: 'XXXXXXXXXXXX',
-    projectId: 'eshop-516b7',
-    authDomain: 'eshop-516b7.firebaseapp.com',
-    storageBucket: 'eshop-516b7.appspot.com',
-    measurementId: 'G-XXXXXXXXXX',
+    apiKey: 'AIzaSyB1YqyPjiN145dc93rz229lVrXkEZWVBms',
+    appId: '1:204071062605:web:7f161702297f7a3254a004',
+    messagingSenderId: '204071062605',
+    projectId: 'my-app-1450b',
+    authDomain: 'my-app-1450b.firebaseapp.com',
+    storageBucket: 'my-app-1450b.firebasestorage.app',
+    measurementId: 'G-H7FYVP7JLS',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-    appId: '1:XXXXXXXXXXXX:android:XXXXXXXXXXXXXXXXXXXX',
-    messagingSenderId: 'XXXXXXXXXXXX',
-    projectId: 'eshop-516b7',
+    apiKey: 'AIzaSyAb8qD1H4DKj8AdMf08URzPbfoAljLZF6Y',
+    appId: '1:204071062605:android:6f4393aa7116931954a004',
+    messagingSenderId: '204071062605',
+    projectId: 'my-app-1450b',
+    storageBucket: 'my-app-1450b.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-    appId: '1:XXXXXXXXXXXX:ios:XXXXXXXXXXXXXXXXXXXX',
-    messagingSenderId: 'XXXXXXXXXXXX',
-    projectId: 'eshop-516b7',
+    apiKey: 'AIzaSyCV0gg9mSnGoDHkVDqp-V3shuySF8tUfNM',
+    appId: '1:204071062605:ios:2049bbf9a409455454a004',
+    messagingSenderId: '204071062605',
+    projectId: 'my-app-1450b',
+    storageBucket: 'my-app-1450b.firebasestorage.app',
+    iosClientId: '204071062605-15ugs92n6rou7icf9t5trupn9t9kmblu.apps.googleusercontent.com',
+    iosBundleId: 'com.example.joomia',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-    appId: '1:XXXXXXXXXXXX:macos:XXXXXXXXXXXXXXXXXXXX',
-    messagingSenderId: 'XXXXXXXXXXXX',
-    projectId: 'eshop-516b7',
+    apiKey: 'AIzaSyCV0gg9mSnGoDHkVDqp-V3shuySF8tUfNM',
+    appId: '1:204071062605:ios:2049bbf9a409455454a004',
+    messagingSenderId: '204071062605',
+    projectId: 'my-app-1450b',
+    storageBucket: 'my-app-1450b.firebasestorage.app',
+    iosClientId: '204071062605-15ugs92n6rou7icf9t5trupn9t9kmblu.apps.googleusercontent.com',
+    iosBundleId: 'com.example.joomia',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
-    appId: '1:XXXXXXXXXXXX:windows:XXXXXXXXXXXXXXXXXXXX',
-    messagingSenderId: 'XXXXXXXXXXXX',
-    projectId: 'eshop-516b7',
+    apiKey: 'AIzaSyB1YqyPjiN145dc93rz229lVrXkEZWVBms',
+    appId: '1:204071062605:web:258005c3fb67221a54a004',
+    messagingSenderId: '204071062605',
+    projectId: 'my-app-1450b',
+    authDomain: 'my-app-1450b.firebaseapp.com',
+    storageBucket: 'my-app-1450b.firebasestorage.app',
+    measurementId: 'G-H0TQ14TM6D',
   );
 
   static const FirebaseOptions linux = FirebaseOptions(

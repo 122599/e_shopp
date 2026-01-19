@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "204071062605",
+    "project_id": "my-app-1450b",
+    "storage_bucket": "my-app-1450b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:204071062605:android:6f4393aa7116931954a004",
+        "android_client_info": {
+          "package_name": "com.example.joomia"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "204071062605-vhgjrsckl1jufangp6gqttuhjiq2uo76.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAb8qD1H4DKj8AdMf08URzPbfoAljLZF6Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "204071062605-vhgjrsckl1jufangp6gqttuhjiq2uo76.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "204071062605-15ugs92n6rou7icf9t5trupn9t9kmblu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.joomia"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

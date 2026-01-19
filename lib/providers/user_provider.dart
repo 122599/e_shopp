@@ -6,6 +6,21 @@ import '../models/user_model.dart';
 class UserProvider with ChangeNotifier {
   UserModel? _user;
 
+  UserProvider() {
+    _initAuthListener();
+  }
+
+  void _initAuthListener() {
+    FirebaseAuth.instance.authStateChanges().listen((user) async {
+      if (user == null) {
+        _user = null;
+      } else {
+        await fetchUser();
+      }
+      notifyListeners();
+    });
+  }
+
   UserModel? get getUser {
     return _user;
   }
@@ -58,10 +73,13 @@ class UserProvider with ChangeNotifier {
 
   Future<String?> login(String email, String password) async {
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final userCredential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(email: email, password: password);
+      final currentUser = userCredential.user;
+      if (currentUser != null && !currentUser.emailVerified) {
+        await FirebaseAuth.instance.signOut(); // Sign out if not verified
+        return "Please verify your email before logging in.";
+      }
       // fetch Firestore user after login
       await fetchUser();
       return null;
@@ -84,4 +102,18 @@ class UserProvider with ChangeNotifier {
 
   bool get isAdmin => _user?.role == 'admin';
   bool get isRegularUser => _user?.role == 'user';
+
+  Future<void> updateUserCart(List<String> cart) async {
+    if (_user == null) return;
+    _user = _user!.copyWith(userCart: cart);
+    await FirebaseFirestore.instance.collection('users').doc(_user!.uid).update(
+      {'userCart': cart},
+    );
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    await FirebaseAuth.instance.signOut();
+    clearUser();
+  }
 }
