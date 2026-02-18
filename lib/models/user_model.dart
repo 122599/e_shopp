@@ -7,6 +7,7 @@ class UserModel {
   final String username;
   final List<String> userCart;
   final List<String> userWish;
+  final List<String> userRecentlyViewed;
   final String userImage;
   final Timestamp createdAt;
 
@@ -17,6 +18,7 @@ class UserModel {
     required this.username,
     required this.userCart,
     required this.userWish,
+    required this.userRecentlyViewed,
     required this.userImage,
     required this.createdAt,
   });
@@ -29,6 +31,7 @@ class UserModel {
       'username': username,
       'userCart': userCart,
       'userWish': userWish,
+      'userRecentlyViewed': userRecentlyViewed,
       'userImage': userImage,
       'createdAt': createdAt,
     };
@@ -42,6 +45,7 @@ class UserModel {
       username: data['username'] ?? '',
       userCart: List<String>.from(data['userCart'] ?? []),
       userWish: List<String>.from(data['userWish'] ?? []),
+      userRecentlyViewed: List<String>.from(data['userRecentlyViewed'] ?? []),
       userImage: data['userImage'] ?? '',
       createdAt: data['createdAt'] ?? Timestamp.now(),
     );
@@ -54,6 +58,7 @@ class UserModel {
     String? username,
     List<String>? userCart,
     List<String>? userWish,
+    List<String>? userRecentlyViewed,
     String? userImage,
     Timestamp? createdAt,
   }) {
@@ -64,6 +69,7 @@ class UserModel {
       username: username ?? this.username,
       userCart: userCart ?? this.userCart,
       userWish: userWish ?? this.userWish,
+      userRecentlyViewed: userRecentlyViewed ?? this.userRecentlyViewed,
       userImage: userImage ?? this.userImage,
       createdAt: createdAt ?? this.createdAt,
     );

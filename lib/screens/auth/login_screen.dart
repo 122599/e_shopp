@@ -3,13 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../services/my_app_functions.dart';
-import '../../widgets/app_name_text_widget.dart';
+import '../../widgets/google_btn.dart';
 import '../../widgets/loading_manager.dart';
-import '../../widgets/subtittle_text.dart';
-import '../../widgets/tittle_text.dart';
 import '../admin_dashboard_screen.dart';
 import '../auth/register_screen.dart';
 import '../root_screen.dart';
@@ -32,11 +30,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   final _formkey = GlobalKey<FormState>();
   bool _isLoading = false;
+
   @override
   void initState() {
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
-    // Focus Nodes
     _emailFocusNode = FocusNode();
     _passwordFocusNode = FocusNode();
     super.initState();
@@ -47,7 +45,6 @@ class _LoginScreenState extends State<LoginScreen> {
     if (mounted) {
       _emailController.dispose();
       _passwordController.dispose();
-      // Focus Nodes
       _emailFocusNode.dispose();
       _passwordFocusNode.dispose();
     }
@@ -73,13 +70,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (errorMessage != null) {
         if (errorMessage == "Please verify your email before logging in.") {
-          // Show dialog to resend verification
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
               title: const Text("Email Not Verified"),
               content: const Text(
-                "Please verify your email before logging in. Check your email for the verification link.",
+                "Please verify your email before logging in.",
               ),
               actions: [
                 TextButton(
@@ -88,18 +84,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     try {
                       await FirebaseAuth.instance.currentUser
                           ?.sendEmailVerification();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Verification email sent!"),
-                        ),
-                      );
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Verification email sent!"),
+                          ),
+                        );
+                      }
                     } catch (e) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Failed to send email: $e")),
-                      );
+                      if (mounted) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text("Failed: $e")));
+                      }
                     }
                   },
-                  child: const Text("Resend Verification Email"),
+                  child: const Text("Resend"),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
@@ -116,7 +116,6 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      // Navigate based on role
       final user = userProvider.getUser;
       if (user != null) {
         if (user.role == 'admin') {
@@ -139,70 +138,99 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return GestureDetector(
-      onTap: () {
-        FocusScope.of(context).unfocus();
-      },
+      onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.blue[50]!, Colors.white],
+        body: LoadingManager(
+          isLoading: _isLoading,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: themeProvider.darkTheme
+                    ? [Colors.blue[900]!, Colors.black]
+                    : [Colors.blue[50]!, Colors.white],
+              ),
             ),
-          ),
-          child: LoadingManager(
-            isLoading: _isLoading,
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
+            child: SafeArea(
               child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    const SizedBox(height: 80),
+                    const SizedBox(height: 60),
+                    // Bag Logo
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: themeProvider.darkTheme
+                            ? Colors.grey[800]
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.blue.withOpacity(0.1),
+                            color: Colors.blue.withValues(alpha: 0.1),
                             spreadRadius: 5,
                             blurRadius: 10,
                           ),
                         ],
                       ),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.shopping_bag,
-                            size: 60,
-                            color: Colors.blue[900],
-                          ),
-                          const SizedBox(height: 16),
-                          const AppNameTextWidget(fontSize: 28),
-                        ],
+                      child: Icon(
+                        Icons.shopping_bag,
+                        size: 60,
+                        color: themeProvider.darkTheme
+                            ? Colors.white
+                            : Colors.blue[900],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // App Name
+                    Text(
+                      "Joomia",
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: themeProvider.darkTheme
+                            ? Colors.white
+                            : Colors.blue[900],
                       ),
                     ),
                     const SizedBox(height: 40),
-                    const Align(
+                    // Welcome Text
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child: TitlesTextWidget(label: "Welcome back!"),
+                      child: Text(
+                        "Welcome back!",
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: themeProvider.darkTheme
+                              ? Colors.white
+                              : Colors.black87,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child: SubtitleTextWidget(
-                        label: "Sign in to your account",
+                      child: Text(
+                        "Sign in to continue",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: themeProvider.darkTheme
+                              ? Colors.grey[400]
+                              : Colors.grey[600],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 32),
                     Form(
                       key: _formkey,
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
+                          // Email
                           TextFormField(
                             controller: _emailController,
                             focusNode: _emailFocusNode,
@@ -215,7 +243,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               filled: true,
-                              fillColor: Colors.grey[50],
+                              fillColor: themeProvider.darkTheme
+                                  ? Colors.grey[800]
+                                  : Colors.grey[50],
                             ),
                             onFieldSubmitted: (value) {
                               FocusScope.of(
@@ -226,8 +256,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               return MyValidators.emailValidator(value);
                             },
                           ),
-                          const SizedBox(height: 16.0),
-
+                          const SizedBox(height: 16),
+                          // Password
                           TextFormField(
                             controller: _passwordController,
                             focusNode: _passwordFocusNode,
@@ -253,7 +283,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               filled: true,
-                              fillColor: Colors.grey[50],
+                              fillColor: themeProvider.darkTheme
+                                  ? Colors.grey[800]
+                                  : Colors.grey[50],
                             ),
                             onFieldSubmitted: (value) async {
                               await _loginFct(context);
@@ -262,15 +294,16 @@ class _LoginScreenState extends State<LoginScreen> {
                               return MyValidators.passwordValidator(value);
                             },
                           ),
-                          const SizedBox(height: 24.0),
+                          const SizedBox(height: 24),
+                          // Login Button
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.all(16.0),
+                                padding: const EdgeInsets.all(16),
                                 backgroundColor: Colors.blue[900],
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12.0),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                               icon: const Icon(
@@ -282,6 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: Colors.white,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                               onPressed: () async {
@@ -289,66 +323,100 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                             ),
                           ),
-                          // const SizedBox(height: 16.0),
-                          // SubtitleTextWidget(
-                          //   label: "Or connect using".toUpperCase(),
-                          // ),
-                          // const SizedBox(height: 16.0),
-                          // Row(
-                          //   children: [
-                          //     Expanded(
-                          //       child: SizedBox(
-                          //         height: kBottomNavigationBarHeight,
-                          //         child: GoogleButton(),
-                          //       ),
-                          //     ),
-                          //     SizedBox(width: 20),
-                          //     Expanded(
-                          //       child: SizedBox(
-                          //         height: kBottomNavigationBarHeight,
-                          //         child: ElevatedButton(
-                          //           style: ElevatedButton.styleFrom(
-                          //             padding: const EdgeInsets.all(12.0),
-                          //             // backgroundColor: Colors.red,
-                          //             shape: RoundedRectangleBorder(
-                          //               borderRadius: BorderRadius.circular(12.0),
-                          //             ),
-                          //           ),
-                          //           child: const Text("Guest?"),
-                          //           onPressed: () async {
-                          //             Navigator.pushNamed(
-                          //               context,
-                          //               RootScreen.routName,
-                          //             );
-                          //           },
-                          //         ),
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
-                          const SizedBox(height: 16.0),
-                          FittedBox(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const SubtitleTextWidget(
-                                  label: "Don't have an account?",
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.pushNamed(
-                                      context,
-                                      RegisterScreen.routeName,
-                                    );
-                                  },
-                                  child: const SubtitleTextWidget(
-                                    label: "Create One",
-                                    fontStyle: FontStyle.italic,
-                                    textDecoration: TextDecoration.underline,
+                          const SizedBox(height: 24),
+                          // Divider
+                          Text(
+                            "Or connect using",
+                            style: TextStyle(
+                              color: themeProvider.darkTheme
+                                  ? Colors.grey[400]
+                                  : Colors.grey[600],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          // Google & Guest
+                          Row(
+                            children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: 50,
+                                  child: GoogleButton(
+                                    onResult: (String? error) {
+                                      if (error == null) {
+                                        final user = context
+                                            .read<UserProvider>()
+                                            .getUser;
+                                        if (user != null) {
+                                          if (user.role == 'admin') {
+                                            Navigator.pushReplacementNamed(
+                                              context,
+                                              AdminDashboardScreen.routeName,
+                                            );
+                                          } else {
+                                            Navigator.pushReplacementNamed(
+                                              context,
+                                              RootScreen.routeName,
+                                            );
+                                          }
+                                        }
+                                      }
+                                    },
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: SizedBox(
+                                  height: 50,
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.grey[300],
+                                      foregroundColor: Colors.black,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: const Text("Guest?"),
+                                    onPressed: () {
+                                      Navigator.pushNamed(
+                                        context,
+                                        RootScreen.routeName,
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          // Sign Up Link
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Don't have an account? ",
+                                style: TextStyle(
+                                  color: themeProvider.darkTheme
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600],
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.pushNamed(
+                                    context,
+                                    RegisterScreen.routeName,
+                                  );
+                                },
+                                child: Text(
+                                  "Sign Up",
+                                  style: TextStyle(
+                                    color: Colors.blue[700],
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

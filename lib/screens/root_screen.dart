@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
+import 'package:provider/provider.dart';
+import '../providers/theme_provider.dart';
 import 'home_screen.dart';
 import 'cart_screen.dart';
 import 'profile_screen.dart';
@@ -26,6 +28,7 @@ class _RootScreenState extends State<RootScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
     return Scaffold(
       body: PageView(
         controller: controller,
@@ -38,8 +41,6 @@ class _RootScreenState extends State<RootScreen> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentscreen,
-        selectedItemColor: Colors.black,
-        unselectedItemColor: Colors.black,
         onTap: (index) {
           setState(() {
             currentscreen = index;

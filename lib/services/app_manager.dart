@@ -4,7 +4,7 @@ class AssetsManager {
   static String bagImagesPath = "assets/images/bag";
   static String bannersImagesPath = "assets/images/banners";
   static String categoriesImagesPath = "assets/images/categories";
-    static String dashboardImagesPath = "assets/images/dashboard";
+  static String dashboardImagesPath = "assets/images/dashboard";
 
   // general images
   static String forgotPassword = "$imagesPath/forgot_password.jpg";
@@ -34,7 +34,7 @@ class AssetsManager {
   static String banner1 = "$bannersImagesPath/banner1.png";
   static String banner2 = "$bannersImagesPath/banner2.png";
   static String banner3 = "$bannersImagesPath/banner3.jpg";
-    static String banner4 = "$bannersImagesPath/banner4.jpg";
+  static String banner4 = "$bannersImagesPath/banner4.jpg";
   // Categories path
   static String mobiles = "$categoriesImagesPath/mobiles.png";
   static String fashion = "$categoriesImagesPath/fashion.png";
@@ -45,8 +45,7 @@ class AssetsManager {
   static String shoes = "$categoriesImagesPath/shoes.png";
   static String pc = "$categoriesImagesPath/pc.png";
 
-  //dashboard 
+  //dashboard
   static String order = "$dashboardImagesPath/order.png";
   static String cloud = "$dashboardImagesPath/cloud.png";
-
 }

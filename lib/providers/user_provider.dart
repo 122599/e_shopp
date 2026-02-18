@@ -5,20 +5,31 @@ import '../models/user_model.dart';
 
 class UserProvider with ChangeNotifier {
   UserModel? _user;
+  bool _isInitialized = false;
 
   UserProvider() {
+    // Don't initialize Firebase Auth here - wait for app startup
+  }
+
+  Future<void> initialize() async {
+    if (_isInitialized) return;
+    _isInitialized = true;
     _initAuthListener();
   }
 
   void _initAuthListener() {
-    FirebaseAuth.instance.authStateChanges().listen((user) async {
-      if (user == null) {
-        _user = null;
-      } else {
-        await fetchUser();
-      }
-      notifyListeners();
-    });
+    try {
+      FirebaseAuth.instance.authStateChanges().listen((user) async {
+        if (user == null) {
+          _user = null;
+        } else {
+          await fetchUser();
+        }
+        notifyListeners();
+      });
+    } catch (e) {
+      debugPrint('Firebase Auth not initialized yet: $e');
+    }
   }
 
   UserModel? get getUser {
@@ -60,6 +71,7 @@ class UserProvider with ChangeNotifier {
           role: 'user',
           userCart: [],
           userWish: [],
+          userRecentlyViewed: [],
           userImage: '',
           createdAt: Timestamp.now(),
         );
@@ -77,10 +89,9 @@ class UserProvider with ChangeNotifier {
           .signInWithEmailAndPassword(email: email, password: password);
       final currentUser = userCredential.user;
       if (currentUser != null && !currentUser.emailVerified) {
-        await FirebaseAuth.instance.signOut(); // Sign out if not verified
+        await FirebaseAuth.instance.signOut();
         return "Please verify your email before logging in.";
       }
-      // fetch Firestore user after login
       await fetchUser();
       return null;
     } on FirebaseAuthException catch (e) {
@@ -108,6 +119,15 @@ class UserProvider with ChangeNotifier {
     _user = _user!.copyWith(userCart: cart);
     await FirebaseFirestore.instance.collection('users').doc(_user!.uid).update(
       {'userCart': cart},
+    );
+    notifyListeners();
+  }
+
+  Future<void> updateUserRecentlyViewed(List<String> recentlyViewed) async {
+    if (_user == null) return;
+    _user = _user!.copyWith(userRecentlyViewed: recentlyViewed);
+    await FirebaseFirestore.instance.collection('users').doc(_user!.uid).update(
+      {'userRecentlyViewed': recentlyViewed},
     );
     notifyListeners();
   }

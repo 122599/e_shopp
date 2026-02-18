@@ -24,6 +24,11 @@ class ThemeProvider with ChangeNotifier {
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: Colors.white,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.black,
+      ),
       // Add more customizations as needed
     );
   }
@@ -31,10 +36,15 @@ class ThemeProvider with ChangeNotifier {
   ThemeData get darkThemeData {
     return ThemeData.dark().copyWith(
       primaryColor: Colors.blue,
-      scaffoldBackgroundColor: Colors.grey[900],
+      scaffoldBackgroundColor: Colors.black,
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.grey[900],
+        backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: Colors.black,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.white,
       ),
       // Add more customizations as needed
     );

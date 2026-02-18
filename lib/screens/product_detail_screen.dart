@@ -1,119 +1,276 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../models/item_model.dart';
 import '../providers/user_provider.dart';
+import '../providers/theme_provider.dart';
+import '../models/item_model.dart';
+import 'cart_screen.dart';
+import 'payment_screen.dart';
 
-class ProductDetailScreen extends StatelessWidget {
+class ProductDetailScreen extends StatefulWidget {
   final Item item;
 
   const ProductDetailScreen({super.key, required this.item});
 
   @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  bool alreadyInCart = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkCartStatus();
+  }
+
+  void _checkCartStatus() {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final user = userProvider.getUser;
+    if (user != null && mounted) {
+      setState(() {
+        alreadyInCart = user.userCart.contains(widget.item.id);
+      });
+    }
+  }
+
+  Future<void> _addToCart() async {
+    try {
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
+      final user = userProvider.getUser;
+
+      if (user == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please log in to add to cart')),
+        );
+        return;
+      }
+
+      final newCart = List<String>.from(user.userCart)..add(widget.item.id!);
+      await userProvider.updateUserCart(newCart);
+
+      if (mounted) {
+        setState(() {
+          alreadyInCart = true;
+        });
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Added to cart ✓')));
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final userProvider = Provider.of<UserProvider>(context);
-    final alreadyInCart =
-        userProvider.getUser?.userCart.contains(item.id) ?? false;
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final user = userProvider.getUser;
+
+    if (user != null && !alreadyInCart) {
+      setState(() {
+        alreadyInCart = user.userCart.contains(widget.item.id);
+      });
+    }
 
     return Scaffold(
-      appBar: AppBar(title: Text(item.title)),
+      appBar: AppBar(
+        title: Text(
+          widget.item.title.length > 20
+              ? '${widget.item.title.substring(0, 20)}...'
+              : widget.item.title,
+        ),
+        actions: [
+          IconButton(
+            icon: Icon(
+              themeProvider.darkTheme ? Icons.light_mode : Icons.dark_mode,
+            ),
+            onPressed: () {
+              themeProvider.toggleTheme();
+            },
+            tooltip: 'Toggle theme',
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Product Image
-            Center(
-              child: item.imageUrl.isNotEmpty
-                  ? Image.network(
-                      item.imageUrl,
-                      height: 300,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
-                        Icons.image_not_supported,
-                        size: 100,
-                        color: Colors.grey,
+            // Image
+            Container(
+              height: 300,
+              width: double.infinity,
+              color: Colors.grey[200],
+              child: widget.item.imageUrl.isNotEmpty
+                  ? (widget.item.imageUrl.startsWith('http')
+                        ? Image.network(
+                            widget.item.imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Center(
+                              child: Icon(
+                                Icons.broken_image,
+                                size: 100,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          )
+                        : Image.asset(
+                            widget.item.imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Center(
+                              child: Icon(
+                                Icons.broken_image,
+                                size: 100,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ))
+                  : const Center(
+                      child: Icon(Icons.image, size: 100, color: Colors.grey),
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.item.title,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Price
+                  Text(
+                    'KSh ${widget.item.price.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.blue[900],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Description
+                  Text(
+                    widget.item.description,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 24),
+                  // Quantity
+                  Row(
+                    children: [
+                      const Text(
+                        'Quantity Available: ',
+                        style: TextStyle(fontSize: 16),
                       ),
-                    )
-                  : const Icon(Icons.image, size: 100, color: Colors.grey),
-            ),
-            const SizedBox(height: 16),
-            // Product Title
-            Text(
-              item.title,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            // Price
-            Text(
-              '\$${item.price.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Colors.blue[900],
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Description
-            Text(
-              item.description ?? 'No description available.',
-              style: const TextStyle(fontSize: 16, height: 1.5),
-            ),
-            const SizedBox(height: 32),
-            // Add to Cart Button
-            if (userProvider.isLoggedIn)
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: alreadyInCart
-                      ? null
-                      : () async {
-                          try {
-                            final newCart = [
-                              ...?userProvider.getUser?.userCart,
-                              item.id!,
-                            ].whereType<String>().toList();
-
-                            await userProvider.updateUserCart(newCart);
-                            if (context.mounted) {
+                      Text(
+                        widget.item.quantity.toString(),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  // Add to Cart Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: alreadyInCart
+                          ? null
+                          : user == null
+                          ? () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Added to cart ✓'),
+                                  content: Text('Please log in to add to cart'),
                                 ),
                               );
                             }
-                          } catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Error: $e')),
-                              );
-                            }
-                          }
-                        },
-                  icon: Icon(
-                    alreadyInCart
-                        ? Icons.check_circle
-                        : Icons.add_shopping_cart,
+                          : _addToCart,
+                      icon: Icon(
+                        alreadyInCart ? Icons.check : Icons.add_shopping_cart,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        alreadyInCart ? 'In Cart' : 'Add to Cart',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: alreadyInCart
+                            ? Colors.grey
+                            : Colors.blue[900],
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
                   ),
-                  label: Text(
-                    alreadyInCart ? 'In Cart' : 'Add to Cart',
-                    style: const TextStyle(fontSize: 18),
+                  const SizedBox(height: 12),
+                  // View Cart Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => CartScreen()),
+                        );
+                      },
+                      icon: const Icon(Icons.shopping_cart),
+                      label: const Text(
+                        'View Cart',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.blue[900],
+                        side: const BorderSide(color: Colors.blue),
+                      ),
+                    ),
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: alreadyInCart
-                        ? Colors.green
-                        : Colors.blue[900],
-                    foregroundColor: Colors.white,
+                  const SizedBox(height: 12),
+                  // Pay Now Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                PaymentScreen(amount: widget.item.price),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.payment),
+                      label: const Text(
+                        'Pay Now',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
                   ),
-                ),
-              )
-            else
-              const Center(
-                child: Text(
-                  'Please log in to add to cart',
-                  style: TextStyle(color: Colors.grey),
-                ),
+                ],
               ),
+            ),
           ],
         ),
       ),

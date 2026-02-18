@@ -11,9 +11,11 @@ class FirestoreService {
 
   Stream<List<Item>> getItems() {
     return _itemsCollection.snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) {
-        return Item.fromMap(doc.data() as Map<String, dynamic>, doc.id);
+      final items = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return Item.fromMap(data, doc.id);
       }).toList();
+      return items;
     });
   }
 

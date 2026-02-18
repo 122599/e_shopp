@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/foundation.dart';
 
 class PickImageWidget extends StatelessWidget {
   const PickImageWidget({
@@ -26,7 +27,9 @@ class PickImageWidget extends StatelessWidget {
               ? const Icon(Icons.image, size: 50, color: Colors.grey)
               : ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.file(File(pickedImage!.path), fit: BoxFit.cover),
+                  child: kIsWeb
+                      ? Image.network(pickedImage!.path, fit: BoxFit.cover)
+                      : Image.file(File(pickedImage!.path), fit: BoxFit.cover),
                 ),
         ),
         Positioned(

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/item_model.dart';
 import '../providers/item_provider.dart';
+import '../providers/theme_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/app_name_text_widget.dart';
 import 'add_edit_item_screen.dart';
@@ -25,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final itemProvider = Provider.of<ItemProvider>(context);
     final userProvider = Provider.of<UserProvider>(context);
+    final themeProvider = Provider.of<ThemeProvider>(context);
 
     final isLoggedIn = userProvider.isLoggedIn;
     final isAdmin = userProvider.isAdmin;
@@ -33,6 +35,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const AppNameTextWidget(fontSize: 24),
         actions: [
+          IconButton(
+            icon: Icon(
+              themeProvider.darkTheme ? Icons.light_mode : Icons.dark_mode,
+            ),
+            onPressed: () {
+              themeProvider.toggleTheme();
+            },
+            tooltip: 'Toggle theme',
+          ),
           if (!isLoggedIn)
             IconButton(
               icon: const Icon(Icons.login),
@@ -78,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _searchQuery.isEmpty
                           ? 'No products yet'
                           : 'No results found',
-                      style: const TextStyle(fontSize: 20, color: Colors.grey),
+                      style: const TextStyle(fontSize: 20, color: Colors.black),
                     ),
                   ],
                 ),
@@ -102,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Search products...',
+                      hintStyle: const TextStyle(color: Colors.black),
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -122,11 +134,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.zero,
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 0.62, // ← Most important fix
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 14,
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 200,
+                          childAspectRatio: 0.6,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
                         ),
                     itemCount: filteredItems.length,
                     itemBuilder: (context, index) {
@@ -136,7 +148,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           false;
 
                       return Card(
-                        elevation: 2,
+                        elevation: 4,
+                        color: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -159,19 +172,33 @@ class _HomeScreenState extends State<HomeScreen> {
                                   top: Radius.circular(16),
                                 ),
                                 child: SizedBox(
-                                  height: 105, // ← reduced
+                                  height: 128,
                                   child: item.imageUrl.isNotEmpty
-                                      ? Image.network(
-                                          item.imageUrl,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
-                                              const Center(
-                                                child: Icon(
-                                                  Icons.image_not_supported,
-                                                  size: 40,
-                                                ),
-                                              ),
-                                        )
+                                      ? (item.imageUrl.startsWith('http')
+                                            ? Image.network(
+                                                item.imageUrl,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Center(
+                                                      child: Icon(
+                                                        Icons
+                                                            .image_not_supported,
+                                                        size: 40,
+                                                      ),
+                                                    ),
+                                              )
+                                            : Image.asset(
+                                                item.imageUrl,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Center(
+                                                      child: Icon(
+                                                        Icons
+                                                            .image_not_supported,
+                                                        size: 40,
+                                                      ),
+                                                    ),
+                                              ))
                                       : const Center(
                                           child: Icon(Icons.image, size: 40),
                                         ),
@@ -181,9 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               // Content
                               Expanded(
                                 child: Padding(
-                                  padding: const EdgeInsets.all(
-                                    10,
-                                  ), // tighter padding
+                                  padding: const EdgeInsets.all(6),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -195,22 +220,34 @@ class _HomeScreenState extends State<HomeScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 14, // smaller
+                                          fontSize: 14,
+                                          color: Colors.black,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
+                                      const SizedBox(height: 2),
                                       Text(
-                                        '\$${item.price.toStringAsFixed(2)}',
+                                        'KSh ${item.price.toStringAsFixed(2)}',
                                         style: TextStyle(
                                           fontSize: 13,
                                           color: Colors.blue[800],
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: List.generate(
+                                          5,
+                                          (index) => const Icon(
+                                            Icons.star,
+                                            size: 14,
+                                            color: Colors.amber,
+                                          ),
+                                        ),
+                                      ),
                                       const Spacer(),
                                       SizedBox(
                                         width: double.infinity,
-                                        height: 34, // fixed button height
+                                        height: 34,
                                         child: ElevatedButton.icon(
                                           onPressed: alreadyInCart
                                               ? null

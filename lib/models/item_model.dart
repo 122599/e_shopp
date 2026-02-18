@@ -12,7 +12,7 @@ class Item {
     required this.description,
     required this.price,
     required this.quantity,
-    required this.imageUrl,
+    this.imageUrl = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -31,7 +31,7 @@ class Item {
       title: map['title'] ?? '',
       description: map['description'] ?? '',
       price: (map['price'] ?? 0.0).toDouble(),
-      quantity: (map['quantity'] ?? 0) as int,
+      quantity: (map['quantity'] ?? 0).toInt(),
       imageUrl: map['imageUrl'] ?? '',
     );
   }

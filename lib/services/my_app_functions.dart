@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:joomia/widgets/subtittle_text.dart';
-import 'package:joomia/widgets/tittle_text.dart';
+import '../widgets/subtittle_text.dart';
+import '../widgets/tittle_text.dart';
 
 class MyValidators {
   static String? displayNamevalidator(String? value) {
